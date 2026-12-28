@@ -108,6 +108,9 @@ public sealed class SelectionInfoBehaviour : MonoBehaviour
             }
             
             BuildRows(selector, laser, out var labels, out var values, out var count);
+            // The open cargo manager sits where the panel goes and shows the cargo weight itself
+            if (selector.cargoManagerUI != null && selector.cargoManagerUI.gameObject.activeSelf)
+                count = 0;
             overlay.Root.SetActive(count != 0);
             if (count == 0)
                 continue;
@@ -287,9 +290,19 @@ public sealed class SelectionInfoBehaviour : MonoBehaviour
         
         var physicalCount = primary.hardpoints?.Count ?? 0;
         var sibling = selector.symmetryWeaponSelector;
+        var mass = mount != null ? GetFittedMass(primary, mount) : default;
         if (sibling != null && !sibling.gameObject.activeSelf && sibling.hardpointSet != null &&
             sibling.hardpointSet != primary)
+        {
             physicalCount += sibling.hardpointSet.hardpoints?.Count ?? 0;
+            if (mount != null)
+            {
+                var siblingMass = GetFittedMass(sibling.hardpointSet, mount);
+                mass.Loaded += siblingMass.Loaded;
+                mass.Empty += siblingMass.Empty;
+            }
+        }
+        
         var n = mount != null ? physicalCount : 0f;
         var labelBuilder = new StringBuilder(96);
         var valueBuilder = new StringBuilder(96);
@@ -313,14 +326,14 @@ public sealed class SelectionInfoBehaviour : MonoBehaviour
         
         if (Plugin.ShowMass.Value)
         {
-            var number = (mount?.mass ?? 0f) * n;
+            var number = mass.Loaded;
             skipEmptyMassConfigCheck = AppendRow(labelBuilder, valueBuilder, "Mass",
                 UnitConverter.WeightReading(number) ?? "0", number, ref count);
         }
         
         if (Plugin.ShowEmptyMass.Value)
         {
-            var number = (mount?.emptyMass ?? 0f) * n;
+            var number = mass.Empty;
             AppendRow(labelBuilder, valueBuilder, "Empty mass", UnitConverter.WeightReading(number) ?? "0", number,
                 ref count, skipEmptyMassConfigCheck);
         }
@@ -380,6 +393,36 @@ public sealed class SelectionInfoBehaviour : MonoBehaviour
         values = valueBuilder.ToString();
     }
     
+    // WeaponMount.mass is a placeholder on many mounts, so weigh what the game has fitted to the preview aircraft
+    internal static (float Loaded, float Empty) GetFittedMass(HardpointSet set, WeaponMount mount)
+    {
+        var loaded = 0f;
+        var empty = 0f;
+        foreach (var hardpoint in set.hardpoints)
+        {
+            var fitted = hardpoint.GetSpawnedPrefab();
+            if (fitted == null)
+                continue;
+            
+            var fixedMass = mount.emptyMass;
+            foreach (var part in fitted.GetComponentsInChildren<UnitPart>())
+                fixedMass += part.GetMass();
+            
+            empty += fixedMass;
+            loaded += fixedMass;
+            foreach (var weapon in fitted.GetComponentsInChildren<Weapon>())
+                loaded += GetWeaponMass(weapon);
+            foreach (var weapon in hardpoint.BuiltInWeapons)
+                loaded += GetWeaponMass(weapon);
+            foreach (var tank in fitted.GetComponentsInChildren<FuelTank>())
+                loaded += tank.fuelMass;
+        }
+        
+        return (loaded, empty);
+    }
+    
+    private static float GetWeaponMass(Weapon weapon) => weapon.info != null ? weapon.GetMass() : 0f;
+    
     private static bool AppendRow(StringBuilder labelBuilder, StringBuilder valueBuilder, string name, string formatted,
         float numeric, ref int count, bool skipEmptyConfigCheck = false)
     {
@@ -425,10 +468,10 @@ public sealed class SelectionInfoBehaviour : MonoBehaviour
         var rcs = aircraft.definition.radarSize;
         foreach (var set in aircraft.weaponManager.hardpointSets)
         {
-            if (set?.weaponMount == null)
+            if (set == null || set.mount.WeaponMount == null)
                 continue;
             
-            rcs += set.weaponMount.emptyRCS * (set.hardpoints?.Count ?? 0);
+            rcs += set.mount.WeaponMount.emptyRCS * (set.hardpoints?.Count ?? 0);
         }
         
         var text = rcs.ToString("F4");

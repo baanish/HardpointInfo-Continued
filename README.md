@@ -1,27 +1,50 @@
-## Hardpoint Info
-A minimal mod that allows you to add (configurable) extra entries that show extra stats above hardpoint selections.
-Configure via either Bepinex Configuration Manager's F1 menu, or `BepInEx/config/Apul.NO_HardpointInfo.cfg`.
+# HardpointInfo-Continued
 
-<img width="1280" alt="image" src="https://github.com/user-attachments/assets/844b7073-9a6f-4035-864f-de6fc9a926cd" />
+Shows what each hardpoint adds to your aircraft, right above it in the loadout screen: weight, drag and radar cross-section (RCS), loaded and empty.
 
-<img width="1280" alt="image" src="https://github.com/user-attachments/assets/d5d8719e-c170-4ee6-a18d-7622ca617c34" />
+This continues [Hardpoint Info](https://github.com/Appulcake/NO_HardpointInfo) by Appulcake, who has stepped away from modding and archived the repo. The original is under the MIT license, and so is this. Thanks to Appulcake for making it.
 
+![A-19 Brawler loadout screen with a panel above each hardpoint](docs/a-19.png)
 
-<img width="350" alt="image" src="https://github.com/user-attachments/assets/8bd8a3ba-0566-4bc7-98f0-a315eac1d9d2" /> <img width="250" alt="image" src="https://github.com/user-attachments/assets/39ca10e0-e85d-4234-97c3-9ff4f5bc0317" /> <img width="250" alt="image" src="https://github.com/user-attachments/assets/3979d574-9607-4c9e-abc0-c14c0450cb8a" />
+## What's fixed
 
-Supports showing (you can turn them each on/off):
-- Mount RCS
-- Mount Empty RCS
-- Mount Mass (including the munitions and mount pylon itself)
-- Mount Empty Mass (mass of just the mount, when all munitions on mount are expended)
-- Mount Drag
-- Mount Empty Drag
-- Mount Empty Cost (just the cost of having the mount itself, without the munition value)
-- Lase Targets (shows total plane laser designator count on laser guided weapons, and above Aryx Weaponry Pack targeting pods shows how many extra targets that pod hardpoint adds)
-- Lase Ranges (shows the ranges of all the plane's laser designators on laser guided weapons, and above Aryx Weaponry Pack targeting pods shows that pod hardpoint's lase range) 
+- It works on Nuclear Option 0.35. The last version of the original was made for 0.34.
+- The weights match what the game really adds. The original was off by more than 1 kg on 37 of 192 stock mounts.
+- The panel hides while the cargo menu is open, so it doesn't cover it.
 
-By default an option is enabled where it only shows an entry if it's non-zero, with exception for regular-empty pairs, so if RCS is non-zero, 
-then a zero empty RCS will still show so it's easier to compare. If all entries are zero, the extra panel doesn't show.
+## What it shows
 
-Also adds an Empty RCS stat in the bottom right info panel, under RCS, that shows what your full plane's RCS will be when all mounts are expended. This
-can also be turned off (is enabled by default).
+For each hardpoint, with everything it carries:
+
+- RCS, mass and drag, both loaded and with the weapons gone
+- on laser-guided weapons, how many targets the aircraft can lase and from how far
+- on the targeting pods from Aryx's Weaponry Pack, what that pod adds
+- the cost of the empty mount (off by default)
+
+The aircraft's info panel also gets an Empty RCS line: its RCS once everything is fired.
+
+It works with modded aircraft and weapons too:
+
+![HF-30 Varun loadout screen with the same panels](docs/hf-30.png)
+
+## Install
+
+Requires Nuclear Option 0.35.4 and BepInEx 5 (Windows x64).
+
+Close the game. Extract `HardpointInfo-Continued-v0.35.4.1.zip` from the [releases page](https://github.com/baanish/HardpointInfo-Continued/releases) and copy the `HardpointInfo-Continued` folder into `BepInEx/plugins`.
+
+If you have the original, you can delete its `Apul.NO_HardpointInfo` folder. If you leave it in, only this one loads.
+
+## Config
+
+Every line can be turned on or off. Press F1 in game if you have [Configuration Manager](https://github.com/BepInEx/BepInEx.ConfigurationManager), or edit `BepInEx/config/Apul.NO_HardpointInfo.cfg`. That's the same file the original used, so your old settings carry over.
+
+By default, a line that would read zero is hidden, except an empty value next to a loaded one.
+
+## Build
+
+`dotnet build -c Release -p:Game_Path="<game folder>\NuclearOption_Data\Managed"` builds the mod and copies it into `BepInEx/plugins`.
+
+## Nuclear Option notice
+
+This project is an unofficial community modification and is not affiliated with, sponsored by, or endorsed by Shockfront Studios Pty Ltd. Original Nuclear Option assets, vehicle designs, audio, and code are Copyright Shockfront Studios Pty Ltd 2026. All rights reserved. Nuclear Option, the Nuclear Option logo, Shockfront Studios, the Shockfront Studios logo, and all associated logos, illustrations, images, names, vehicles, aircraft, locations, weapons, characters, and the distinctive likeness thereof, are either ® or ™, and/or © Shockfront Studios Pty Ltd, variably registered around the world. Developed and published by Shockfront Studios Pty Ltd. All other trademarks, logos, and copyrights are property of their respective owners.

@@ -5,18 +5,22 @@
         <ModDestination>$(Game_Path)\..\..\BepInEx\plugins</ModDestination>
 
         <TargetFramework>net48</TargetFramework>
-        <AssemblyName>Apul.NO_HardpointInfo</AssemblyName>
-        <Product>Apul.NO_HardpointInfo</Product>
-        <PackageId>Apul.NO_HardpointInfo</PackageId>
-        <Title>NO_HardpointInfo</Title>
+        <AssemblyName>HardpointInfo-Continued</AssemblyName>
+        <Product>HardpointInfo-Continued</Product>
+        <!-- The original mod's GUID: players keep their settings, and BepInEx loads only the newer of the two -->
+        <BepInExPluginGuid>Apul.NO_HardpointInfo</BepInExPluginGuid>
+        <PackageId>HardpointInfo-Continued</PackageId>
+        <Title>HardpointInfo-Continued</Title>
         <Description>A mod to add more (configurable) hardpoint info in loadout menu to Nuclear Option.</Description>
-        <Version>0.34.2.3</Version>
-        <Authors>Appulcake</Authors>
+        <Version>0.35.4.1</Version>
+        <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+        <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+        <Authors>Appulcake, baanish</Authors>
         <PackageTags>nuclear;option;bepinex</PackageTags>
 
         <PackageReadmeFile>README.md</PackageReadmeFile>
-        <PackageProjectUrl>https://github.com/Appulcake/NO_HardpointInfo</PackageProjectUrl>
-        <RepositoryUrl>https://github.com/Appulcake/NO_HardpointInfo</RepositoryUrl>
+        <PackageProjectUrl>https://github.com/baanish/HardpointInfo-Continued</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/baanish/HardpointInfo-Continued</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
 
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
